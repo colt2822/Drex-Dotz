@@ -149,6 +149,10 @@ export default { async fetch(req,env) {
     }
     if(path==='/agents/check' && req.method==='POST') { const c=await client(req,env); return json(await invoke(req,env,c,await body(req),req.headers.get('idempotency-key'))); }
     if(path==='/agents/paid') return json({enabled:false,candidate_price_usd:'0.01',blockers:['founder-approved price','verified receiving account and settlement flow','provider reconciliation','independent demand'],payment_required:false},503);
+    if(path==='/agents/mcp' && (req.method==='GET' || req.method==='HEAD')) {
+      const note='This is the ELYRAON Workflow Rescue MCP endpoint; connect with an MCP client via POST JSON-RPC';
+      return new Response(req.method==='HEAD'?null:`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ELYRAON Workflow Rescue MCP</title></head><body><p>${note}</p></body></html>`,{status:200,headers:{'content-type':'text/html; charset=utf-8','x-robots-tag':'noindex, nofollow','cache-control':'no-store','access-control-allow-origin':'*'}});
+    }
     if(['/agents/mcp','/agents/a2a'].includes(path)) {
       if(req.method!=='POST') return json({error:'POST JSON-RPC required'},405,{'allow':'POST, OPTIONS'});
       const origin=req.headers.get('origin'); if(origin && origin!==env.PUBLIC_ORIGIN) fail(403,'Origin not allowed for RPC');
